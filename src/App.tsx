@@ -1,33 +1,1024 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, Check, ChevronDown, LayoutDashboard, LogOut, MapPin, Menu, Package, Search, ShieldCheck, ShoppingBag, Store, UserRound, X } from 'lucide-react';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Menu,
+  Package,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  Store,
+  UserRound,
+  X,
+} from 'lucide-react';
 import { supabase, isSupabaseConfigured } from './lib/supabase';
-import type { CartItem, Product, Profile, UserRole } from './types';
+import type { CartItem, DealerApplicationRow, OrderRow, Product, Profile } from './types';
 
-const money=(n:number)=>`KES ${Number(n).toLocaleString('en-KE')}`;
-function useSession(){
- const [user,setUser]=useState<any>(null); const [profile,setProfile]=useState<Profile|null>(null); const [loading,setLoading]=useState(true);
- useEffect(()=>{ const client=supabase; if(!client){setLoading(false);return;} let alive=true; client.auth.getSession().then(async({data})=>{if(!alive)return;setUser(data.session?.user??null);if(data.session?.user){const {data:p}=await client.from('profiles').select('id,full_name,role').eq('id',data.session.user.id).maybeSingle();if(alive)setProfile(p as Profile|null);}setLoading(false);}); const {data:{subscription}}=client.auth.onAuthStateChange(async(_e,session)=>{setUser(session?.user??null);if(session?.user){const {data:p}=await client.from('profiles').select('id,full_name,role').eq('id',session.user.id).maybeSingle();setProfile(p as Profile|null);}else setProfile(null);setLoading(false);});return()=>{alive=false;subscription.unsubscribe();};},[]);
- return {user,profile,loading};
+const money = (n: number) => `KES ${Number(n || 0).toLocaleString('en-KE')}`;
+
+const SAMPLE_PRODUCTS: Product[] = [
+  {
+    id: 'sample-1',
+    name: 'Toyota Prado 150 Front Brake Pads',
+    part_number: '04465-60310',
+    condition: 'New OEM',
+    quality: 'Genuine Toyota',
+    price: 9800,
+    fits: 'Land Cruiser Prado 150 (2009–2023)',
+    dealer_id: 'sample-dealer-1',
+    dealer_name: 'Riftline Auto Spares',
+    town: 'Nairobi',
+    category_name: 'Braking',
+    quantity_available: 12,
+    is_active: true,
+  },
+  {
+    id: 'sample-2',
+    name: '12V 140A Alternator Assembly',
+    part_number: '27060-28300',
+    condition: 'Foreign Used',
+    quality: 'Ex-Japan Tested',
+    price: 14500,
+    fits: 'Harrier / RAV4 / Vanguard',
+    dealer_id: 'sample-dealer-1',
+    dealer_name: 'Riftline Auto Spares',
+    town: 'Nairobi',
+    category_name: 'Electrical',
+    quantity_available: 6,
+    is_active: true,
+  },
+  {
+    id: 'sample-3',
+    name: 'In-Tank Electric Fuel Pump Kit',
+    part_number: '23221-21140',
+    condition: 'New',
+    quality: 'Aftermarket OEM-spec',
+    price: 6200,
+    fits: 'Fielder / Axio / Premio',
+    dealer_id: 'sample-dealer-2',
+    dealer_name: 'Coastline Motors',
+    town: 'Mombasa',
+    category_name: 'Fuel system',
+    quantity_available: 18,
+    is_active: true,
+  },
+];
+
+function useSession() {
+  const [user, setUser] = useState<any>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client) {
+      setLoading(false);
+      return;
+    }
+    let alive = true;
+
+    const loadProfile = async (uid: string | null) => {
+      if (!uid) {
+        if (alive) setProfile(null);
+        return;
+      }
+      const { data } = await client
+        .from('profiles')
+        .select('id,full_name,role')
+        .eq('id', uid)
+        .maybeSingle();
+      if (alive) setProfile((data as Profile | null) ?? null);
+    };
+
+    client.auth.getSession().then(async ({ data }) => {
+      if (!alive) return;
+      const u = data.session?.user ?? null;
+      setUser(u);
+      await loadProfile(u?.id ?? null);
+      if (alive) setLoading(false);
+    });
+
+    const { data: { subscription } } = client.auth.onAuthStateChange(async (_e, session) => {
+      const u = session?.user ?? null;
+      setUser(u);
+      await loadProfile(u?.id ?? null);
+      setLoading(false);
+    });
+
+    return () => {
+      alive = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  return { user, profile, loading };
 }
-function Header({profile}:{profile:Profile|null}){const[open,setOpen]=useState(false);const dest=profile?.role==='operator'?'/operator':profile?.role==='dealer'?'/dealer':'/account';return <><header className="header wrap"><Link className="logo" to="/">AUTO;KENYA</Link><div className="head-actions"><Link className="head-account" to={profile?dest:'/login'}>{profile?<><UserRound size={17}/>{profile.full_name||'My account'}</>: 'Sign in'}</Link><button className="menubtn" onClick={()=>setOpen(!open)}><Menu size={23}/> MENU</button></div></header>{open&&<nav className="overlay"><button onClick={()=>setOpen(false)} className="close"><X/></button><Link onClick={()=>setOpen(false)} to="/">Marketplace</Link><Link onClick={()=>setOpen(false)} to="/cart">Shopping cart</Link>{profile?<Link onClick={()=>setOpen(false)} to={dest}>{profile.role==='operator'?'Operator workspace':profile.role==='dealer'?'Dealer workspace':'My account'}</Link>:<Link onClick={()=>setOpen(false)} to="/login">Sign in / Create account</Link>}<Link onClick={()=>setOpen(false)} to="/dealer-application">Become an approved dealer</Link></nav>}</>}
-function Footer(){return <footer className="footer wrap"><Link className="logo" to="/">AUTO;KENYA</Link><span>Automotive spare parts. One marketplace.</span><small>© 2026 AUTO;KENYA</small></footer>}
-function ProductCard({p,add}:{p:Product;add:(p:Product)=>void}){return <article className="product"><Link to={`/product/${p.id}`} className="photo">{p.image_url?<img src={p.image_url} alt={p.name}/>:<div className="image-placeholder"><Package size={34}/><span>PART IMAGE</span></div>}</Link><div><Link className="pname" to={`/product/${p.id}`}>{p.name}</Link><p className="ref">REF: {p.part_number||'—'}</p><p className="muted">{p.condition} · {p.quality||'Quality not specified'}</p><p className="location"><MapPin size={14}/>{p.town||'Kenya'}</p><div className="buy"><b>{money(p.price)}</b><button className="blue" onClick={()=>add(p)}>Add to cart</button></div><small className="muted">Listed by {p.dealer_name||'Approved dealer'}</small></div></article>}
-function Home({add,profile}:{add:(p:Product)=>void;profile:Profile|null}){const[q,setQ]=useState('');const[category,setCategory]=useState('All');const[products,setProducts]=useState<Product[]>([]);const[busy,setBusy]=useState(true);const[categories,setCategories]=useState<string[]>([]);
- useEffect(()=>{if(!supabase){setBusy(false);return;}let active=true;(async()=>{const {data}=await supabase.from('products').select('id,name,part_number,condition,quality,price,fits,image_url,dealer_id,categories(name),dealers(shop_name,town)').eq('is_active',true).order('created_at',{ascending:false}).limit(80);if(active){setProducts((data||[]).map((x:any)=>({...x,category_name:x.categories?.name,dealer_name:x.dealers?.shop_name,town:x.dealers?.town})));setBusy(false);}const {data:c}=await supabase.from('categories').select('name').eq('is_active',true).order('sort_order');if(active)setCategories((c||[]).map((x:any)=>x.name));})();return()=>{active=false;};},[]);
- const list=useMemo(()=>products.filter(p=>(`${p.name} ${p.part_number||''} ${p.fits||''} ${p.dealer_name||''}`).toLowerCase().includes(q.toLowerCase())&&(category==='All'||p.category_name===category)),[products,q,category]);
- return <><Header profile={profile}/><main className="wrap"><section className="hero"><span className="eyebrow">KENYA'S AUTOMOTIVE PARTS MARKETPLACE</span><h1>EVERY PART.<br/>EVERY VEHICLE.<br/><em>ONE MARKETPLACE.</em></h1><p>Find automotive spare parts from approved dealers across Kenya. Search by part name, vehicle or reference number.</p><form className="search" onSubmit={e=>{e.preventDefault();document.getElementById('parts')?.scrollIntoView({behavior:'smooth'});}}><Search/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search a part, vehicle or reference number"/><button className="black">Search</button></form><div className="popular"><small>POPULAR:</small>{['Ignition coil','Alternator','Fuel pump','Rectifier'].map(x=><button key={x} onClick={()=>{setQ(x);document.getElementById('parts')?.scrollIntoView({behavior:'smooth'});}}>{x}</button>)}</div></section>
- <section className="section"><div className="eyebrow">EXPLORE THE MARKETPLACE</div><div className="sectionhead"><h2>Shop by category.</h2><span>Find the right part, faster.</span></div><div className="categories">{(categories.length?categories:['Electrical','Engine parts','Suspension','Braking','Fuel system','Cooling']).map((x,i)=><button onClick={()=>{setCategory(x);document.getElementById('parts')?.scrollIntoView({behavior:'smooth'});}} key={x}><small>{String(i+1).padStart(2,'0')}</small><b>{x}</b><ArrowUpRight/></button>)}</div></section>
- <section className="section" id="parts"><div className="eyebrow">THE MARKETPLACE</div><div className="sectionhead"><div><h2>Parts worth finding.</h2><small className="muted">{busy?'Loading live listings…':`${list.length} approved marketplace listings`}</small></div><select value={category} onChange={e=>setCategory(e.target.value)}><option>All</option>{categories.map(x=><option key={x}>{x}</option>)}</select></div><div className="products">{list.map(p=><ProductCard key={p.id} p={p} add={add}/>)}</div>{!busy&&!list.length&&<div className="empty"><Package size={28}/><b>{products.length?'No matching parts found.':'The marketplace is getting ready.'}</b><p>{products.length?'Try another search or category.':'Approved dealers’ products will appear here once they are added.'}</p></div>}</section>
- <section className="dealer-cta"><div><span className="eyebrow">FOR AUTOMOTIVE BUSINESSES</span><h2>SELL YOUR<br/>PARTS HERE.</h2><p>Bring your shop online and connect with customers looking for the parts you stock.</p></div><Link className="black cta-link" to="/dealer-application">Apply to become a dealer <ArrowUpRight/></Link></section></main><Footer/></>}
-function ProductPage({add,profile}:{add:(p:Product)=>void;profile:Profile|null}){const{id}=useParams();const[p,setP]=useState<Product|null>(null);useEffect(()=>{if(!supabase||!id)return;supabase.from('products').select('id,name,part_number,condition,quality,price,fits,image_url,dealer_id,categories(name),dealers(shop_name,town)').eq('id',id).eq('is_active',true).maybeSingle().then(({data}:any)=>data&&setP({...data,category_name:data.categories?.name,dealer_name:data.dealers?.shop_name,town:data.dealers?.town}));},[id]);return <><Header profile={profile}/><main className="wrap detail"><Link to="/" className="back"><ArrowLeft size={16}/> Back to marketplace</Link>{!p?<div className="empty">Product not found or no longer available.</div>:<div className="detailgrid"><div className="detail-photo">{p.image_url?<img src={p.image_url} alt={p.name}/>:<Package size={48}/>}</div><div><span className="eyebrow">LISTED BY: {(p.dealer_name||'APPROVED DEALER').toUpperCase()}</span><h1>{p.name}</h1><b>PART REF: {p.part_number||'—'}</b><div className="pills"><span>{p.condition}</span><span>{p.quality||'Unspecified'}</span></div><h2>{money(p.price)}</h2><p>Vehicle fitment: {p.fits||'Please confirm compatibility with the dealer.'}</p><p className="location"><MapPin size={16}/>{p.town||'Kenya'}</p><button className="blue" onClick={()=>add(p)}>Add to cart <ShoppingBag size={17}/></button><div className="seller"><b>{p.dealer_name||'Approved marketplace dealer'}</b><span>{p.town||'Kenya'}</span><small>Customers pay sellers directly. Confirm payment instructions with the dealer.</small></div></div></div>}</main><Footer/></>}
-function Cart({cart,setCart,profile}:{cart:CartItem[];setCart:(v:CartItem[])=>void;profile:Profile|null}){const total=cart.reduce((s,p)=>s+p.price*p.quantity,0);return <><Header profile={profile}/><main className="wrap portal"><Link to="/" className="back"><ArrowLeft size={16}/> Continue shopping</Link><span className="eyebrow">YOUR SELECTION</span><h1>Shopping cart.</h1>{!cart.length?<div className="empty">Your cart is empty. <Link to="/">Explore parts</Link></div>:<><div className="cartlist">{cart.map(p=><div className="cartrow" key={p.id}><div className="cart-thumb">{p.image_url?<img src={p.image_url} alt=""/>:<Package/>}</div><div><b>{p.name}</b><span>{p.dealer_name}</span><strong>{money(p.price)} × {p.quantity}</strong></div><div className="qty"><button onClick={()=>setCart(cart.map(x=>x.id===p.id?{...x,quantity:Math.max(1,x.quantity-1)}:x))}>−</button><b>{p.quantity}</b><button onClick={()=>setCart(cart.map(x=>x.id===p.id?{...x,quantity:x.quantity+1}:x))}>+</button><button onClick={()=>setCart(cart.filter(x=>x.id!==p.id))}><X size={16}/></button></div></div>)}</div><h2>Estimated total: {money(total)}</h2><p className="muted">Orders will be grouped by dealer. Payment is made directly to each seller.</p><Link className="black cta-link" to="/login">Sign in to continue <ArrowUpRight/></Link></>}</main><Footer/></>}
-function Auth({mode}:{mode:'login'|'signup'}){const nav=useNavigate();const[email,setEmail]=useState('');const[password,setPassword]=useState('');const[name,setName]=useState('');const[message,setMessage]=useState('');const[working,setWorking]=useState(false);async function submit(e:FormEvent){e.preventDefault();if(!supabase){setMessage('Connect Supabase first using the project URL and publishable/anon key in Vercel environment variables.');return;}setWorking(true);setMessage('');const result=mode==='login'?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password,options:{data:{full_name:name,requested_role:'buyer'}}});setWorking(false);if(result.error)setMessage(result.error.message);else if(mode==='signup'&&!result.data.session)setMessage('Account created. Check your email to confirm your address, then sign in.');else nav('/account');}
- return <><Header profile={null}/><main className="wrap authpage"><span className="eyebrow">YOUR AUTO;KENYA ACCOUNT</span><h1>{mode==='login'?'Welcome back.':'Create your account.'}</h1><p className="muted">{mode==='login'?'Sign in to access your account and orders.':'Buyer accounts are created immediately. Dealer access requires approval.'}</p><form className="authform" onSubmit={submit}>{mode==='signup'&&<label>Full name<input required value={name} onChange={e=>setName(e.target.value)} /></label>}<label>Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="black" disabled={working}>{working?'Please wait…':mode==='login'?'Sign in':'Create account'}</button>{message&&<p className="notice">{message}</p>}</form><p>{mode==='login'?<>New to AUTO;KENYA? <Link to="/signup">Create an account</Link></>:<>Already registered? <Link to="/login">Sign in</Link></>}</p></main><Footer/></>}
-function Account({profile}:{profile:Profile|null}){if(!profile)return <Navigate to="/login" replace/>;const dest=profile.role==='operator'?'/operator':profile.role==='dealer'?'/dealer':'/';return <><Header profile={profile}/><main className="wrap portal"><span className="eyebrow">ACCOUNT</span><h1>Hello, {profile.full_name||'there'}.</h1><p>Your account role is <b>{profile.role}</b>.</p>{profile.role!=='buyer'?<Link className="black cta-link" to={dest}>Open your workspace <ArrowUpRight/></Link>:<p>Browse the marketplace and manage your purchases here.</p>}<button className="outline" onClick={()=>supabase?.auth.signOut()}><LogOut size={16}/> Sign out</button></main><Footer/></>}
-function DealerApplication(){const{user}=useSession();const[shop,setShop]=useState('');const[town,setTown]=useState('');const[phone,setPhone]=useState('');const[msg,setMsg]=useState('');async function send(e:FormEvent){e.preventDefault();if(!user){setMsg('Please sign in or create a buyer account first.');return;}const {error}=await supabase!.from('dealer_applications').insert({user_id:user.id,shop_name:shop,town,phone});setMsg(error?error.message:'Application submitted. The AUTO;KENYA team will review it.');}return <><Header profile={null}/><main className="wrap authpage"><span className="eyebrow">DEALER ONBOARDING</span><h1>Apply to join.</h1><p className="muted">AUTO;KENYA is a curated marketplace. Every dealer is reviewed and approved before listings go live.</p><form className="authform" onSubmit={send}><label>Shop name<input required value={shop} onChange={e=>setShop(e.target.value)}/></label><label>Town / location<input required value={town} onChange={e=>setTown(e.target.value)}/></label><label>Business phone<input required value={phone} onChange={e=>setPhone(e.target.value)}/></label><button className="black">Submit dealer application</button>{msg&&<p className="notice">{msg}</p>}</form></main><Footer/></>}
-const dealerLinks=[['Overview','/dealer',LayoutDashboard],['Products','/dealer/products',Package],['Orders','/dealer/orders',ShoppingBag],['Shop profile','/dealer/profile',Store],['Membership','/dealer/membership',ShieldCheck]] as const;
-const operatorLinks=[['Overview','/operator',LayoutDashboard],['Dealer applications','/operator/applications',Store],['Dealers','/operator/dealers',UserRound],['Products','/operator/products',Package],['Orders','/operator/orders',ShoppingBag],['Settings','/operator/settings',ShieldCheck]] as const;
-function Workspace({role,profile}:{role:'dealer'|'operator';profile:Profile}){const links=role==='operator'?operatorLinks:dealerLinks;const[summary,setSummary]=useState({products:0,orders:0,applications:0});useEffect(()=>{if(!supabase)return;let query=supabase.from('products').select('id',{count:'exact',head:true});if(role==='dealer')query=query.eq('dealer_id',profile.id);query.then(({count})=>setSummary(s=>({...s,products:count||0})));},[role,profile.id]);const path=window.location.pathname;return <><Header profile={profile}/><main className="wrap portal"><div className="portalhead"><div><span className="eyebrow">{role==='operator'?'PLATFORM CONTROL CENTRE':'DEALER WORKSPACE'}</span><h1>{role==='operator'?'Marketplace control.':'Your shop, online.'}</h1><p className="muted">{role==='operator'?'Manage approved dealers and marketplace operations.':'Manage your products, orders and shop information.'}</p></div><span className="live-tag">CONNECTED ACCOUNT</span></div><div className="dashboard"><aside>{links.map(([label,url,Icon])=><Link className={path===url?'active':''} to={url} key={url}><Icon size={17}/>{label}</Link>)}<div className="account"><b>{profile.full_name||profile.role}</b><small>{profile.role} account</small></div></aside><div className="dashmain"><div className="stats"><div className="stat"><small>{role==='dealer'?'Your active listings':'Marketplace listings'}</small><b>{summary.products}</b><span>Live database count</span></div><div className="stat"><small>Account role</small><b>{role==='dealer'?'Dealer':'Operator'}</b><span>Access-controlled</span></div><div className="stat"><small>Orders</small><b>—</b><span>Order workflow next</span></div></div><div className="tablehead"><h2>{path.endsWith('products')?'Product management':path.endsWith('applications')?'Dealer applications':path.endsWith('orders')?'Orders':'Workspace overview'}</h2><span>Live account</span></div><div className="workspace-panel"><h3>{path.endsWith('products')?'Your catalogue':path.endsWith('applications')?'Applications awaiting review':path.endsWith('orders')?'Order management':'Next actions'}</h3><p>{role==='dealer'?'The secure dealer workspace is connected. Product creation, image uploads, stock updates and order fulfilment are the next workflow to activate.':'The operator workspace is protected by the operator role. Dealer approvals, category controls, moderation and platform operations are being connected in the next build stage.'}</p>{role==='dealer'&&<p className="notice"><ShieldCheck size={18}/> Only the approved dealer account can manage its own listings.</p>}</div></div></div></main><Footer/></>}
-function GuardedWorkspace({role}:{role:'dealer'|'operator'}){const{user,profile,loading}=useSession();if(loading)return <main className="wrap portal">Loading account…</main>;if(!user)return <Navigate to="/login" replace/>;if(!profile)return <main className="wrap portal">Your profile is being prepared. Sign out and sign in again if this continues.</main>;if(profile.role!==role)return <Navigate to={profile.role==='operator'?'/operator':profile.role==='dealer'?'/dealer':'/account'} replace/>;return <Workspace role={role} profile={profile}/>}
-export default function App(){const{profile}=useSession();const[cart,setCart]=useState<CartItem[]>([]);const add=(p:Product)=>setCart(c=>{const old=c.find(x=>x.id===p.id);return old?c.map(x=>x.id===p.id?{...x,quantity:x.quantity+1}:x):[...c,{...p,quantity:1}];});return <><Routes><Route path="/" element={<Home add={add} profile={profile}/>}/><Route path="/product/:id" element={<ProductPage add={add} profile={profile}/>}/><Route path="/cart" element={<Cart cart={cart} setCart={setCart} profile={profile}/>}/><Route path="/login" element={<Auth mode="login"/>}/><Route path="/signup" element={<Auth mode="signup"/>}/><Route path="/account" element={<Account profile={profile}/>}/><Route path="/dealer-application" element={<DealerApplication/>}/><Route path="/dealer/*" element={<GuardedWorkspace role="dealer"/>}/><Route path="/operator/*" element={<GuardedWorkspace role="operator"/>}/></Routes><Link className="floating-cart" to="/cart"><ShoppingBag size={18}/> Cart {cart.length>0&&<b>{cart.reduce((s,p)=>s+p.quantity,0)}</b>}</Link>{!isSupabaseConfigured&&<div className="setup-banner">Supabase not connected — add your project URL and publishable/anon key to enable live accounts and listings.</div>}</>}
+
+function Header({ profile }: { profile: Profile | null }) {
+  const [open, setOpen] = useState(false);
+  const dest = profile?.role === 'operator' ? '/operator' : profile?.role === 'dealer' ? '/dealer' : '/account';
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  return (
+    <>
+      <header className="header wrap">
+        <Link className="logo" to="/">AUTO;KENYA</Link>
+        <div className="head-actions">
+          <Link className="head-account" to={profile ? dest : '/login'}>
+            {profile ? <><UserRound size={16} />{profile.full_name || 'My account'}</> : 'Sign in'}
+          </Link>
+          <button className="menubtn" onClick={() => setOpen(true)} aria-label="Open menu">
+            <Menu size={18} /> MENU
+          </button>
+        </div>
+      </header>
+      {open && (
+        <div className="backdrop" onClick={() => setOpen(false)}>
+          <nav className="overlay" onClick={(e) => e.stopPropagation()}>
+            <button className="close" onClick={() => setOpen(false)} aria-label="Close menu">
+              <X size={18} />
+            </button>
+            <Link onClick={() => setOpen(false)} to="/">Marketplace</Link>
+            <Link onClick={() => setOpen(false)} to="/cart">Shopping cart & checkout</Link>
+            {profile ? (
+              <Link onClick={() => setOpen(false)} to={dest}>
+                {profile.role === 'operator' ? 'Operator workspace' : profile.role === 'dealer' ? 'Dealer workspace' : 'My account'}
+              </Link>
+            ) : (
+              <Link onClick={() => setOpen(false)} to="/login">Sign in / Create account</Link>
+            )}
+            <Link onClick={() => setOpen(false)} to="/dealer-application">Become an approved dealer</Link>
+          </nav>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="footer wrap">
+      <Link className="logo" to="/">AUTO;KENYA</Link>
+      <span>Automotive spare parts. One marketplace.</span>
+      <small>© 2026 AUTO;KENYA</small>
+    </footer>
+  );
+}
+
+function ProductCard({ p, add }: { p: Product; add: (p: Product) => void }) {
+  return (
+    <article className="product">
+      <Link to={`/product/${p.id}`} className="photo">
+        {p.image_url ? (
+          <img src={p.image_url} alt={p.name} />
+        ) : (
+          <div className="image-placeholder"><Package size={24} /><span>PART IMAGE</span></div>
+        )}
+      </Link>
+      <div>
+        <Link className="pname" to={`/product/${p.id}`}>{p.name}</Link>
+        <p className="ref">REF: {p.part_number || '—'}</p>
+        <p className="muted">{p.condition} · {p.quality || 'Unspecified'}</p>
+        <p className="location"><MapPin size={13} />{p.town || 'Kenya'}</p>
+        <div className="buy">
+          <b>{money(p.price)}</b>
+          <button className="blue" onClick={() => add(p)}>Add</button>
+        </div>
+        <small className="muted">Listed by {p.dealer_name || 'Approved dealer'}</small>
+      </div>
+    </article>
+  );
+}
+
+function Home({ add, profile }: { add: (p: Product) => void; profile: Profile | null }) {
+  const [q, setQ] = useState('');
+  const [category, setCategory] = useState('All');
+  const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS);
+  const [busy, setBusy] = useState(Boolean(supabase));
+  const [categories, setCategories] = useState<string[]>([
+    'Electrical', 'Engine parts', 'Suspension', 'Braking', 'Fuel system', 'Cooling',
+  ]);
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    (async () => {
+      const { data } = await supabase
+        .from('products')
+        .select('id,name,part_number,condition,quality,price,fits,image_url,dealer_id,categories(name),dealers(shop_name,town)')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(80);
+      if (active && data?.length) {
+        setProducts(
+          data.map((x: any) => ({
+            ...x,
+            category_name: x.categories?.name,
+            dealer_name: x.dealers?.shop_name,
+            town: x.dealers?.town,
+          }))
+        );
+      }
+      if (active) setBusy(false);
+
+      const { data: c } = await supabase
+        .from('categories')
+        .select('name')
+        .eq('is_active', true)
+        .order('sort_order');
+      if (active && c?.length) setCategories(c.map((x: any) => x.name));
+    })();
+    return () => { active = false; };
+  }, []);
+
+  const list = useMemo(
+    () =>
+      products.filter(
+        (p) =>
+          `${p.name} ${p.part_number || ''} ${p.fits || ''} ${p.dealer_name || ''}`
+            .toLowerCase()
+            .includes(q.toLowerCase()) &&
+          (category === 'All' || p.category_name === category)
+      ),
+    [products, q, category]
+  );
+
+  return (
+    <>
+      <Header profile={profile} />
+      <main className="wrap">
+        <section className="hero">
+          <span className="eyebrow">KENYA&apos;S AUTOMOTIVE PARTS MARKETPLACE</span>
+          <h1>EVERY PART. EVERY VEHICLE. <em>ONE MARKETPLACE.</em></h1>
+          <p>Search verified spares by part name, fitment, or reference number.</p>
+          <form
+            className="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              document.getElementById('parts')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+          >
+            <Search size={17} />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search a part, vehicle or reference number"
+            />
+            {q && (
+              <button type="button" className="menubtn" onClick={() => setQ('')}>
+                Clear
+              </button>
+            )}
+            <button className="black">Search</button>
+          </form>
+          <div className="popular">
+            <small className="muted">POPULAR:</small>
+            {['Brake pads', 'Alternator', 'Fuel pump', 'Prado'].map((x) => (
+              <button
+                key={x}
+                type="button"
+                onClick={() => {
+                  setQ(x);
+                  document.getElementById('parts')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                {x}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="section">
+          <div className="sectionhead">
+            <h2>Shop by category.</h2>
+            <span className="muted">Direct dealer stock</span>
+          </div>
+          <div className="categories">
+            {categories.map((x, i) => (
+              <button
+                key={x}
+                onClick={() => {
+                  setCategory(x);
+                  document.getElementById('parts')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                <small className="muted">{String(i + 1).padStart(2, '0')}</small>
+                <b>{x}</b>
+                <ArrowUpRight size={16} />
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="section" id="parts">
+          <div className="sectionhead">
+            <div>
+              <h2>Parts worth finding.</h2>
+              <small className="muted">
+                {busy ? 'Loading live listings…' : `${list.length} listings`}
+              </small>
+            </div>
+            <select value={category} onChange={(e) => setCategory(e.target.value)}>
+              <option>All</option>
+              {categories.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </div>
+          <div className="products">
+            {list.map((p) => (
+              <ProductCard key={p.id} p={p} add={add} />
+            ))}
+          </div>
+        </section>
+
+        <section className="dealer-cta">
+          <div>
+            <span className="eyebrow">FOR AUTOMOTIVE BUSINESSES</span>
+            <h2>SELL YOUR PARTS HERE.</h2>
+            <p className="muted">Bring your shop online and connect with buyers across Kenya.</p>
+          </div>
+          <Link className="black" to="/dealer-application">
+            Apply to become a dealer <ArrowUpRight size={16} />
+          </Link>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function ProductPage({ add, profile }: { add: (p: Product) => void; profile: Profile | null }) {
+  const { id } = useParams();
+  const [p, setP] = useState<Product | null>(
+    SAMPLE_PRODUCTS.find((x) => x.id === id) ?? null
+  );
+
+  useEffect(() => {
+    if (!supabase || !id || id.startsWith('sample-')) return;
+    supabase
+      .from('products')
+      .select('id,name,part_number,condition,quality,price,fits,image_url,dealer_id,categories(name),dealers(shop_name,town)')
+      .eq('id', id)
+      .eq('is_active', true)
+      .maybeSingle()
+      .then(({ data }: any) => {
+        if (data) {
+          setP({
+            ...data,
+            category_name: data.categories?.name,
+            dealer_name: data.dealers?.shop_name,
+            town: data.dealers?.town,
+          });
+        }
+      });
+  }, [id]);
+
+  return (
+    <>
+      <Header profile={profile} />
+      <main className="wrap detail">
+        <Link to="/" className="back"><ArrowLeft size={16} /> Back to marketplace</Link>
+        {!p ? (
+          <div className="empty">Product not found or no longer available.</div>
+        ) : (
+          <div className="detailgrid">
+            <div className="detail-photo">
+              {p.image_url ? <img src={p.image_url} alt={p.name} /> : <Package size={44} />}
+            </div>
+            <div>
+              <span className="eyebrow">LISTED BY: {(p.dealer_name || 'APPROVED DEALER').toUpperCase()}</span>
+              <h1>{p.name}</h1>
+              <p className="ref">PART REF: {p.part_number || '—'}</p>
+              <div className="pills">
+                <span>{p.condition}</span>
+                <span>{p.quality || 'Unspecified'}</span>
+              </div>
+              <h2>{money(p.price)}</h2>
+              <p className="muted">Fitment: {p.fits || 'Confirm compatibility with the dealer.'}</p>
+              <p className="location"><MapPin size={15} />{p.town || 'Kenya'}</p>
+              <button className="blue" onClick={() => add(p)}>
+                Add to cart <ShoppingBag size={16} />
+              </button>
+              <div className="seller">
+                <b>{p.dealer_name || 'Approved marketplace dealer'}</b>
+                <span className="muted">{p.town || 'Kenya'}</span>
+                <small className="muted">Orders are grouped per dealer for direct settlement.</small>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function Cart({
+  cart,
+  setCart,
+  profile,
+  user,
+}: {
+  cart: CartItem[];
+  setCart: (v: CartItem[]) => void;
+  profile: Profile | null;
+  user: any;
+}) {
+  const [buyerName, setBuyerName] = useState(profile?.full_name || '');
+  const [buyerPhone, setBuyerPhone] = useState('');
+  const [note, setNote] = useState('');
+  const [statusMsg, setStatusMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const total = cart.reduce((s, p) => s + p.price * p.quantity, 0);
+
+  async function placeOrders(e: FormEvent) {
+    e.preventDefault();
+    if (!cart.length) return;
+    if (!supabase || !user) {
+      setStatusMsg('Sign in first to record orders in Supabase.');
+      return;
+    }
+    setSubmitting(true);
+    setStatusMsg('');
+
+    const byDealer = new Map<string, CartItem[]>();
+    for (const item of cart) {
+      const key = item.dealer_id;
+      byDealer.set(key, [...(byDealer.get(key) || []), item]);
+    }
+
+    for (const [dealerId, items] of byDealer.entries()) {
+      if (dealerId.startsWith('sample-')) {
+        setStatusMsg('Sample items cannot be persisted to live dealers. Add a live dealer listing or sign in as a buyer with live stock.');
+        setSubmitting(false);
+        return;
+      }
+      const subtotal = items.reduce((s, x) => s + x.price * x.quantity, 0);
+      const orderNumber = `AK-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 90 + 10)}`;
+      const { data: order, error } = await supabase
+        .from('orders')
+        .insert({
+          buyer_id: user.id,
+          dealer_id: dealerId,
+          order_number: orderNumber,
+          subtotal,
+          currency: 'KES',
+          buyer_name: buyerName.trim(),
+          buyer_phone: buyerPhone.trim(),
+          delivery_note: note.trim() || null,
+        })
+        .select('id')
+        .single();
+
+      if (error || !order) {
+        setStatusMsg(error?.message || 'Could not create order.');
+        setSubmitting(false);
+        return;
+      }
+
+      const { error: itemsErr } = await supabase.from('order_items').insert(
+        items.map((x) => ({
+          order_id: order.id,
+          product_id: x.id,
+          product_name: x.name,
+          quantity: x.quantity,
+          unit_price: x.price,
+        }))
+      );
+      if (itemsErr) {
+        setStatusMsg(itemsErr.message);
+        setSubmitting(false);
+        return;
+      }
+    }
+
+    setCart([]);
+    setSubmitting(false);
+    setStatusMsg('Orders submitted and grouped by dealer.');
+  }
+
+  return (
+    <>
+      <Header profile={profile} />
+      <main className="wrap portal">
+        <Link to="/" className="back"><ArrowLeft size={16} /> Continue shopping</Link>
+        <span className="eyebrow">YOUR SELECTION</span>
+        <h1>Shopping cart & checkout.</h1>
+        {statusMsg && <p className="notice"><Check size={16} />{statusMsg}</p>}
+        {!cart.length ? (
+          <div className="empty">Your cart is empty. <Link to="/">Explore parts</Link></div>
+        ) : (
+          <>
+            <div className="cartlist">
+              {cart.map((p) => (
+                <div className="cartrow" key={p.id}>
+                  <div className="cart-thumb">
+                    {p.image_url ? <img src={p.image_url} alt="" /> : <Package size={20} />}
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <b>{p.name}</b>
+                    <div className="muted">{p.dealer_name || 'Dealer'} · {money(p.price)} each</div>
+                  </div>
+                  <div className="qty">
+                    <button onClick={() => setCart(cart.map((x) => (x.id === p.id ? { ...x, quantity: Math.max(1, x.quantity - 1) } : x)))}>−</button>
+                    <b>{p.quantity}</b>
+                    <button onClick={() => setCart(cart.map((x) => (x.id === p.id ? { ...x, quantity: x.quantity + 1 } : x)))}>+</button>
+                    <button onClick={() => setCart(cart.filter((x) => x.id !== p.id))}><X size={15} /></button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <h2>Estimated total: {money(total)}</h2>
+            {!user ? (
+              <Link className="black" to="/login">Sign in to complete checkout <ArrowUpRight size={16} /></Link>
+            ) : (
+              <form className="authform" onSubmit={placeOrders}>
+                <label>Buyer full name
+                  <input required value={buyerName} onChange={(e) => setBuyerName(e.target.value)} />
+                </label>
+                <label>Phone (M-Pesa / callback)
+                  <input required value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} placeholder="+254 7..." />
+                </label>
+                <label>Delivery note
+                  <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Town, pickup point, vehicle reg" />
+                </label>
+                <button className="black" disabled={submitting}>
+                  {submitting ? 'Submitting orders…' : `Submit dealer orders (${money(total)})`}
+                </button>
+              </form>
+            )}
+          </>
+        )}
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function Auth({ mode }: { mode: 'login' | 'signup' }) {
+  const nav = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
+  const [working, setWorking] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!supabase) {
+      setMessage('Connect Supabase first using VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+      return;
+    }
+    setWorking(true);
+    setMessage('');
+    const result =
+      mode === 'login'
+        ? await supabase.auth.signInWithPassword({ email, password })
+        : await supabase.auth.signUp({
+                        email,
+            password,
+            options: { data: { full_name: name, requested_role: 'buyer' } },
+          });
+    setWorking(false);
+    if (result.error) setMessage(result.error.message);
+    else if (mode === 'signup' && !result.data.session)
+      setMessage('Account created. Check your email to confirm, then sign in.');
+    else nav('/account');
+  }
+
+  return (
+    <>
+      <Header profile={profile} />
+      <main className="wrap authpage">
+        <span className="eyebrow">YOUR AUTO;KENYA ACCOUNT</span>
+        <h1>{mode === 'login' ? 'Welcome back.' : 'Create your account.'}</h1>
+        <form className="authform" onSubmit={submit}>
+          {mode === 'signup' && (
+            <label>
+              Full name
+              <input required value={name} onChange={(e) => setName(e.target.value)} />
+            </label>
+          )}
+          <label>
+            Email address
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              minLength={8}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+          <button className="black" disabled={working}>
+            {working ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
+          </button>
+          {message && <p className="notice">{message}</p>}
+        </form>
+        <p className="muted">
+          {mode === 'login' ? (
+            <>
+              New here? <Link to="/signup">Create an account</Link>
+            </>
+          ) : (
+            <>
+              Already registered? <Link to="/login">Sign in</Link>
+            </>
+          )}
+        </p>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function Account({ profile }: { profile: Profile | null }) {
+  if (!profile) return <Navigate to="/login" replace />;
+  const dest =
+    profile.role === 'operator' ? '/operator' : profile.role === 'dealer' ? '/dealer' : '/';
+  return (
+    <>
+      <Header profile={profile} />
+      <main className="wrap portal">
+        <span className="eyebrow">ACCOUNT</span>
+        <h1>Hello, {profile.full_name || 'there'}.</h1>
+        <p className="muted">
+          Role: <b>{profile.role}</b>
+        </p>
+        {profile.role !== 'buyer' && (
+          <Link className="black" to={dest}>
+            Open workspace <ArrowUpRight size={16} />
+          </Link>
+        )}
+        <div>
+          <button className="outline" onClick={() => supabase?.auth.signOut()}>
+            <LogOut size={15} /> Sign out
+          </button>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function DealerApplication({ user, profile }: { user: any; profile: Profile | null }) {
+  const [shop, setShop] = useState('');
+  const [town, setTown] = useState('');
+  const [phone, setPhone] = useState('');
+  const [err, setErr] = useState('');
+  const [submittedApp, setSubmittedApp] = useState<DealerApplicationRow | null>(null);
+
+  async function send(e: FormEvent) {
+    e.preventDefault();
+    setErr('');
+    if (!supabase || !user) {
+      setErr('Please sign in first so your application links to your profile.');
+      return;
+    }
+    const { data, error } = await supabase
+      .from('dealer_applications')
+      .insert({
+        user_id: user.id,
+        shop_name: shop.trim(),
+        town: town.trim(),
+        phone: phone.trim(),
+      })
+      .select()
+      .single();
+    if (error) setErr(error.message);
+    else setSubmittedApp(data as DealerApplicationRow);
+  }
+
+  return (
+    <>
+      <Header profile={profile} />
+      <main className="wrap authpage">
+        <span className="eyebrow">DEALER ONBOARDING</span>
+        <h1>Apply to join.</h1>
+        {submittedApp ? (
+          <div className="workspace-panel">
+            <span className="live-tag">STATUS: {submittedApp.status.toUpperCase()}</span>
+            <h2 style={{ margin: '10px 0 6px' }}>{submittedApp.shop_name}</h2>
+            <p className="muted">
+              {submittedApp.town} · {submittedApp.phone}
+            </p>
+            <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+              <Link className="black" to="/account">
+                Go to account
+              </Link>
+              <button className="outline" onClick={() => setSubmittedApp(null)}>
+                Submit another
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form className="authform" onSubmit={send}>
+            <label>
+              Shop name
+              <input required value={shop} onChange={(e) => setShop(e.target.value)} />
+            </label>
+            <label>
+              Town / location
+              <input required value={town} onChange={(e) => setTown(e.target.value)} />
+            </label>
+            <label>
+              Business phone
+              <input required value={phone} onChange={(e) => setPhone(e.target.value)} />
+            </label>
+            <button className="black">Submit dealer application</button>
+            {err && <p className="notice">{err}</p>}
+          </form>
+        )}
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+const dealerLinks = [
+  ['Overview', '/dealer', LayoutDashboard],
+  ['Products', '/dealer/products', Package],
+  ['Orders', '/dealer/orders', ShoppingBag],
+  ['Shop profile', '/dealer/profile', Store],
+] as const;
+
+const operatorLinks = [
+  ['Overview', '/operator', LayoutDashboard],
+  ['Applications', '/operator/applications', Store],
+  ['Orders', '/operator/orders', ShoppingBag],
+  ['Settings', '/operator/settings', ShieldCheck],
+] as const;
+
+function Workspace({ role, profile }: { role: 'dealer' | 'operator'; profile: Profile }) {
+  const { pathname } = useLocation();
+  const links = role === 'operator' ? operatorLinks : dealerLinks;
+  const [productsCount, setProductsCount] = useState(0);
+  const [applications, setApplications] = useState<DealerApplicationRow[]>([]);
+  const [orders, setOrders] = useState<OrderRow[]>([]);
+
+  useEffect(() => {
+    if (!supabase) return;
+    let pQuery = supabase.from('products').select('id', { count: 'exact', head: true });
+    if (role === 'dealer') pQuery = pQuery.eq('dealer_id', profile.id);
+    pQuery.then(({ count }) => setProductsCount(count || 0));
+
+    let oQuery = supabase
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(25);
+    if (role === 'dealer') oQuery = oQuery.eq('dealer_id', profile.id);
+    oQuery.then(({ data }) => setOrders((data as OrderRow[]) || []));
+
+    if (role === 'operator') {
+      supabase
+        .from('dealer_applications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .then(({ data }) => setApplications((data as DealerApplicationRow[]) || []));
+    }
+  }, [role, profile.id]);
+
+  async function decideApplication(id: string, decision: 'approved' | 'rejected') {
+    if (!supabase) return;
+    if (decision === 'approved') {
+      // Leaving schema as-is: update application status directly (no RPC required).
+      await supabase
+        .from('dealer_applications')
+        .update({
+          status: 'approved',
+          reviewed_by: profile.id,
+          reviewed_at: new Date().toISOString(),
+        })
+        .eq('id', id);
+    } else {
+      await supabase
+        .from('dealer_applications')
+        .update({
+          status: 'rejected',
+          reviewed_by: profile.id,
+          reviewed_at: new Date().toISOString(),
+        })
+        .eq('id', id);
+    }
+    const { data } = await supabase
+      .from('dealer_applications')
+      .select('*')
+      .order('created_at', { ascending: false });
+    setApplications((data as DealerApplicationRow[]) || []);
+  }
+
+  return (
+    <>
+      <Header profile={profile} />
+      <main className="wrap portal">
+        <div className="portalhead">
+          <div>
+            <span className="eyebrow">
+              {role === 'operator' ? 'PLATFORM CONTROL' : 'DEALER WORKSPACE'}
+            </span>
+            <h1>{role === 'operator' ? 'Marketplace control.' : 'Your shop, online.'}</h1>
+          </div>
+          <span className="live-tag">{role.toUpperCase()}</span>
+        </div>
+
+        <div className="dashboard">
+          <aside>
+            {links.map(([label, url, Icon]) => (
+              <Link className={pathname === url ? 'active' : ''} to={url} key={url}>
+                <Icon size={16} />
+                {label}
+              </Link>
+            ))}
+          </aside>
+
+          <div className="dashmain">
+            <div className="stats">
+              <div className="stat">
+                <small className="muted">Listings</small>
+                <div>
+                  <b>{productsCount}</b>
+                </div>
+              </div>
+              <div className="stat">
+                <small className="muted">Orders</small>
+                <div>
+                  <b>{orders.length}</b>
+                </div>
+              </div>
+              <div className="stat">
+                <small className="muted">Pending apps</small>
+                <div>
+                  <b>{applications.filter((a) => a.status === 'pending').length}</b>
+                </div>
+              </div>
+            </div>
+
+            {role === 'operator' && pathname.endsWith('/applications') ? (
+              <div className="workspace-panel">
+                <h3>Dealer applications</h3>
+                {applications.map((app) => (
+                  <div className="row-card" key={app.id}>
+                    <div>
+                      <b>{app.shop_name}</b>
+                      <div className="muted">
+                        {app.town} · {app.phone} · {app.status}
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button className="black" onClick={() => decideApplication(app.id, 'approved')}>
+                        Approve
+                      </button>
+                      <button
+                        className="outline"
+                        onClick={() => decideApplication(app.id, 'rejected')}
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : pathname.endsWith('/orders') ? (
+              <div className="workspace-panel">
+                <h3>Orders</h3>
+                {orders.map((o) => (
+                  <div className="row-card" key={o.id}>
+                    <div>
+                      <b>{o.order_number}</b>
+                      <div className="muted">
+                        {o.buyer_name} · {o.status}
+                      </div>
+                    </div>
+                    <b>{money(o.subtotal)}</b>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="workspace-panel">
+                <h3>Workspace overview</h3>
+                <p className="muted">Signed in as {profile.full_name || profile.role}.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function GuardedWorkspace({
+  role,
+  user,
+  profile,
+  loading,
+}: {
+  role: 'dealer' | 'operator';
+  user: any;
+  profile: Profile | null;
+  loading: boolean;
+}) {
+  if (loading) return <main className="wrap portal">Loading account…</main>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!profile)
+    return (
+      <main className="wrap portal">
+        Profile is initializing. Sign out and back in if needed.
+      </main>
+    );
+  if (profile.role !== role) {
+    return (
+      <Navigate
+        to={
+          profile.role === 'operator'
+            ? '/operator'
+            : profile.role === 'dealer'
+            ? '/dealer'
+            : '/account'
+        }
+        replace
+      />
+    );
+  }
+  return <Workspace role={role} profile={profile} />;
+}
+
+export default function App() {
+  const { user, profile, loading } = useSession();
+  const [cart, setCart] = useState<CartItem[]>([]);
+
+  const add = (p: Product) =>
+    setCart((c) => {
+      const old = c.find((x) => x.id === p.id);
+      return old
+        ? c.map((x) => (x.id === p.id ? { ...x, quantity: x.quantity + 1 } : x))
+        : [...c, { ...p, quantity: 1 }];
+    });
+
+  return (
+    <>
+      <Routes>
+        <Route path="/" element={<Home add={add} profile={profile} />} />
+        <Route path="/product/:id" element={<ProductPage add={add} profile={profile} />} />
+        <Route
+          path="/cart"
+          element={<Cart cart={cart} setCart={setCart} profile={profile} user={user} />}
+        />
+        <Route path="/login" element={<Auth mode="login" profile={profile} />} />
+        <Route path="/signup" element={<Auth mode="signup" profile={profile} />} />
+        <Route path="/account" element={<Account profile={profile} />} />
+        <Route
+          path="/dealer-application"
+          element={<DealerApplication user={user} profile={profile} />}
+        />
+        <Route
+          path="/dealer/*"
+          element={
+            <GuardedWorkspace role="dealer" user={user} profile={profile} loading={loading} />
+          }
+        />
+        <Route
+          path="/operator/*"
+          element={
+            <GuardedWorkspace role="operator" user={user} profile={profile} loading={loading} />
+          }
+        />
+      </Routes>
+      <Link className="floating-cart" to="/cart">
+        <ShoppingBag size={16} /> Cart{' '}
+        {cart.length > 0 && <b>{cart.reduce((s, p) => s + p.quantity, 0)}</b>}
+      </Link>
+      {!isSupabaseConfigured && (
+        <div className="setup-banner">
+          Supabase not connected — showing sample catalog until environment variables are
+          configured.
+        </div>
+      )}
+    </>
+  );
+}
+
+    
