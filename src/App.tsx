@@ -150,7 +150,6 @@ function useSession() {
 
   return { user, profile, dealer, loading };
 }
-
 function Header({ profile }: { profile: Profile | null }) {
   const [open, setOpen] = useState(false);
   const dest =
@@ -236,6 +235,7 @@ function ProductCard({ p, add }: { p: Product; add: (p: Product) => void }) {
     </article>
   );
 }
+
 function Home({ add, profile }: { add: (p: Product) => void; profile: Profile | null }) {
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('All');
@@ -376,7 +376,6 @@ function Home({ add, profile }: { add: (p: Product) => void; profile: Profile | 
     </>
   );
 }
-
 function ProductPage({ add, profile }: { add: (p: Product) => void; profile: Profile | null }) {
   const { id } = useParams();
   const [p, setP] = useState<Product | null>(SAMPLE_PRODUCTS.find((x) => x.id === id) ?? null);
@@ -568,7 +567,6 @@ function Cart({ cart, setCart, profile, user }: { cart: CartItem[]; setCart: (v:
     </>
   );
 }
-
 function Auth({ mode, profile }: { mode: 'login' | 'signup'; profile: Profile | null }) {
   const nav = useNavigate();
   const [email, setEmail] = useState('');
@@ -784,7 +782,8 @@ function DealerApplication({ user, profile }: { user: any; profile: Profile | nu
       <Footer />
     </>
   );
-  const dealerLinks = [
+}
+const dealerLinks = [
   ['Overview', '/dealer', LayoutDashboard],
   ['Products', '/dealer/products', Package],
   ['Orders', '/dealer/orders', ShoppingBag],
@@ -1125,7 +1124,7 @@ export default function App() {
       <Link className="floating-cart" to="/cart">
         <ShoppingBag size={16} /> Cart {cart.length > 0 && <b>{cart.reduce((s, p) => s + p.quantity, 0)}</b>}
       </Link>
-            {!isSupabaseConfigured && (
+      {!isSupabaseConfigured && (
         <div className="setup-banner">Supabase not connected — showing sample catalog until environment variables are configured.</div>
       )}
     </>
