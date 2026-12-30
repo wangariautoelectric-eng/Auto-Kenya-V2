@@ -103,7 +103,9 @@ function useSession() {
       if (alive) setLoading(false);
     });
 
-    const { data: { subscription } } = client.auth.onAuthStateChange(async (_e, session) => {
+    const {
+      data: { subscription },
+    } = client.auth.onAuthStateChange(async (_e, session) => {
       const u = session?.user ?? null;
       setUser(u);
       await loadProfile(u?.id ?? null);
@@ -118,10 +120,10 @@ function useSession() {
 
   return { user, profile, loading };
 }
-
 function Header({ profile }: { profile: Profile | null }) {
   const [open, setOpen] = useState(false);
-  const dest = profile?.role === 'operator' ? '/operator' : profile?.role === 'dealer' ? '/dealer' : '/account';
+  const dest =
+    profile?.role === 'operator' ? '/operator' : profile?.role === 'dealer' ? '/dealer' : '/account';
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -134,10 +136,19 @@ function Header({ profile }: { profile: Profile | null }) {
   return (
     <>
       <header className="header wrap">
-        <Link className="logo" to="/">AUTO;KENYA</Link>
+        <Link className="logo" to="/">
+          AUTO;KENYA
+        </Link>
         <div className="head-actions">
           <Link className="head-account" to={profile ? dest : '/login'}>
-            {profile ? <><UserRound size={16} />{profile.full_name || 'My account'}</> : 'Sign in'}
+            {profile ? (
+              <>
+                <UserRound size={16} />
+                {profile.full_name || 'My account'}
+              </>
+            ) : (
+              'Sign in'
+            )}
           </Link>
           <button className="menubtn" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu size={18} /> MENU
@@ -150,16 +161,28 @@ function Header({ profile }: { profile: Profile | null }) {
             <button className="close" onClick={() => setOpen(false)} aria-label="Close menu">
               <X size={18} />
             </button>
-            <Link onClick={() => setOpen(false)} to="/">Marketplace</Link>
-            <Link onClick={() => setOpen(false)} to="/cart">Shopping cart & checkout</Link>
+            <Link onClick={() => setOpen(false)} to="/">
+              Marketplace
+            </Link>
+            <Link onClick={() => setOpen(false)} to="/cart">
+              Shopping cart & checkout
+            </Link>
             {profile ? (
               <Link onClick={() => setOpen(false)} to={dest}>
-                {profile.role === 'operator' ? 'Operator workspace' : profile.role === 'dealer' ? 'Dealer workspace' : 'My account'}
+                {profile.role === 'operator'
+                  ? 'Operator workspace'
+                  : profile.role === 'dealer'
+                  ? 'Dealer workspace'
+                  : 'My account'}
               </Link>
             ) : (
-              <Link onClick={() => setOpen(false)} to="/login">Sign in / Create account</Link>
+              <Link onClick={() => setOpen(false)} to="/login">
+                Sign in / Create account
+              </Link>
             )}
-            <Link onClick={() => setOpen(false)} to="/dealer-application">Become an approved dealer</Link>
+            <Link onClick={() => setOpen(false)} to="/dealer-application">
+              Become an approved dealer
+            </Link>
           </nav>
         </div>
       )}
@@ -170,7 +193,9 @@ function Header({ profile }: { profile: Profile | null }) {
 function Footer() {
   return (
     <footer className="footer wrap">
-      <Link className="logo" to="/">AUTO;KENYA</Link>
+      <Link className="logo" to="/">
+        AUTO;KENYA
+      </Link>
       <span>Automotive spare parts. One marketplace.</span>
       <small>© 2026 AUTO;KENYA</small>
     </footer>
@@ -184,31 +209,47 @@ function ProductCard({ p, add }: { p: Product; add: (p: Product) => void }) {
         {p.image_url ? (
           <img src={p.image_url} alt={p.name} />
         ) : (
-          <div className="image-placeholder"><Package size={24} /><span>PART IMAGE</span></div>
+          <div className="image-placeholder">
+            <Package size={24} />
+            <span>PART IMAGE</span>
+          </div>
         )}
       </Link>
       <div>
-        <Link className="pname" to={`/product/${p.id}`}>{p.name}</Link>
+        <Link className="pname" to={`/product/${p.id}`}>
+          {p.name}
+        </Link>
         <p className="ref">REF: {p.part_number || '—'}</p>
-        <p className="muted">{p.condition} · {p.quality || 'Unspecified'}</p>
-        <p className="location"><MapPin size={13} />{p.town || 'Kenya'}</p>
+        <p className="muted">
+          {p.condition} · {p.quality || 'Unspecified'}
+        </p>
+        <p className="location">
+          <MapPin size={13} />
+          {p.town || 'Kenya'}
+        </p>
         <div className="buy">
           <b>{money(p.price)}</b>
-          <button className="blue" onClick={() => add(p)}>Add</button>
+          <button className="blue" onClick={() => add(p)}>
+            Add
+          </button>
         </div>
         <small className="muted">Listed by {p.dealer_name || 'Approved dealer'}</small>
       </div>
     </article>
   );
 }
-
 function Home({ add, profile }: { add: (p: Product) => void; profile: Profile | null }) {
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('All');
   const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS);
   const [busy, setBusy] = useState(Boolean(supabase));
   const [categories, setCategories] = useState<string[]>([
-    'Electrical', 'Engine parts', 'Suspension', 'Braking', 'Fuel system', 'Cooling',
+    'Electrical',
+    'Engine parts',
+    'Suspension',
+    'Braking',
+    'Fuel system',
+    'Cooling',
   ]);
 
   useEffect(() => {
@@ -217,7 +258,9 @@ function Home({ add, profile }: { add: (p: Product) => void; profile: Profile | 
     (async () => {
       const { data } = await supabase
         .from('products')
-        .select('id,name,part_number,condition,quality,price,fits,image_url,dealer_id,categories(name),dealers(shop_name,town)')
+        .select(
+          'id,name,part_number,condition,quality,price,fits,image_url,dealer_id,categories(name),dealers(shop_name,town)'
+        )
         .eq('is_active', true)
         .order('created_at', { ascending: false })
         .limit(80);
@@ -240,7 +283,9 @@ function Home({ add, profile }: { add: (p: Product) => void; profile: Profile | 
         .order('sort_order');
       if (active && c?.length) setCategories(c.map((x: any) => x.name));
     })();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   const list = useMemo(
@@ -261,7 +306,9 @@ function Home({ add, profile }: { add: (p: Product) => void; profile: Profile | 
       <main className="wrap">
         <section className="hero">
           <span className="eyebrow">KENYA&apos;S AUTOMOTIVE PARTS MARKETPLACE</span>
-          <h1>EVERY PART. EVERY VEHICLE. <em>ONE MARKETPLACE.</em></h1>
+          <h1>
+            EVERY PART. EVERY VEHICLE. <em>ONE MARKETPLACE.</em>
+          </h1>
           <p>Search verified spares by part name, fitment, or reference number.</p>
           <form
             className="search"
@@ -362,15 +409,15 @@ function Home({ add, profile }: { add: (p: Product) => void; profile: Profile | 
 
 function ProductPage({ add, profile }: { add: (p: Product) => void; profile: Profile | null }) {
   const { id } = useParams();
-  const [p, setP] = useState<Product | null>(
-    SAMPLE_PRODUCTS.find((x) => x.id === id) ?? null
-  );
+  const [p, setP] = useState<Product | null>(SAMPLE_PRODUCTS.find((x) => x.id === id) ?? null);
 
   useEffect(() => {
     if (!supabase || !id || id.startsWith('sample-')) return;
     supabase
       .from('products')
-      .select('id,name,part_number,condition,quality,price,fits,image_url,dealer_id,categories(name),dealers(shop_name,town)')
+      .select(
+        'id,name,part_number,condition,quality,price,fits,image_url,dealer_id,categories(name),dealers(shop_name,town)'
+      )
       .eq('id', id)
       .eq('is_active', true)
       .maybeSingle()
@@ -390,7 +437,9 @@ function ProductPage({ add, profile }: { add: (p: Product) => void; profile: Pro
     <>
       <Header profile={profile} />
       <main className="wrap detail">
-        <Link to="/" className="back"><ArrowLeft size={16} /> Back to marketplace</Link>
+        <Link to="/" className="back">
+          <ArrowLeft size={16} /> Back to marketplace
+        </Link>
         {!p ? (
           <div className="empty">Product not found or no longer available.</div>
         ) : (
@@ -399,7 +448,9 @@ function ProductPage({ add, profile }: { add: (p: Product) => void; profile: Pro
               {p.image_url ? <img src={p.image_url} alt={p.name} /> : <Package size={44} />}
             </div>
             <div>
-              <span className="eyebrow">LISTED BY: {(p.dealer_name || 'APPROVED DEALER').toUpperCase()}</span>
+              <span className="eyebrow">
+                LISTED BY: {(p.dealer_name || 'APPROVED DEALER').toUpperCase()}
+              </span>
               <h1>{p.name}</h1>
               <p className="ref">PART REF: {p.part_number || '—'}</p>
               <div className="pills">
@@ -407,8 +458,13 @@ function ProductPage({ add, profile }: { add: (p: Product) => void; profile: Pro
                 <span>{p.quality || 'Unspecified'}</span>
               </div>
               <h2>{money(p.price)}</h2>
-              <p className="muted">Fitment: {p.fits || 'Confirm compatibility with the dealer.'}</p>
-              <p className="location"><MapPin size={15} />{p.town || 'Kenya'}</p>
+              <p className="muted">
+                Fitment: {p.fits || 'Confirm compatibility with the dealer.'}
+              </p>
+              <p className="location">
+                <MapPin size={15} />
+                {p.town || 'Kenya'}
+              </p>
               <button className="blue" onClick={() => add(p)}>
                 Add to cart <ShoppingBag size={16} />
               </button>
@@ -425,7 +481,6 @@ function ProductPage({ add, profile }: { add: (p: Product) => void; profile: Pro
     </>
   );
 }
-
 function Cart({
   cart,
   setCart,
@@ -463,12 +518,16 @@ function Cart({
 
     for (const [dealerId, items] of byDealer.entries()) {
       if (dealerId.startsWith('sample-')) {
-        setStatusMsg('Sample items cannot be persisted to live dealers. Add a live dealer listing or sign in as a buyer with live stock.');
+        setStatusMsg(
+          'Sample items cannot be persisted to live dealers. Add a live dealer listing or sign in as a buyer with live stock.'
+        );
         setSubmitting(false);
         return;
       }
       const subtotal = items.reduce((s, x) => s + x.price * x.quantity, 0);
-      const orderNumber = `AK-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 90 + 10)}`;
+      const orderNumber = `AK-${Date.now().toString().slice(-6)}-${Math.floor(
+        Math.random() * 90 + 10
+      )}`;
       const { data: order, error } = await supabase
         .from('orders')
         .insert({
@@ -515,12 +574,21 @@ function Cart({
     <>
       <Header profile={profile} />
       <main className="wrap portal">
-        <Link to="/" className="back"><ArrowLeft size={16} /> Continue shopping</Link>
+        <Link to="/" className="back">
+          <ArrowLeft size={16} /> Continue shopping
+        </Link>
         <span className="eyebrow">YOUR SELECTION</span>
         <h1>Shopping cart & checkout.</h1>
-        {statusMsg && <p className="notice"><Check size={16} />{statusMsg}</p>}
+        {statusMsg && (
+          <p className="notice">
+            <Check size={16} />
+            {statusMsg}
+          </p>
+        )}
         {!cart.length ? (
-          <div className="empty">Your cart is empty. <Link to="/">Explore parts</Link></div>
+          <div className="empty">
+            Your cart is empty. <Link to="/">Explore parts</Link>
+          </div>
         ) : (
           <>
             <div className="cartlist">
@@ -531,30 +599,70 @@ function Cart({
                   </div>
                   <div style={{ flex: 1 }}>
                     <b>{p.name}</b>
-                    <div className="muted">{p.dealer_name || 'Dealer'} · {money(p.price)} each</div>
+                    <div className="muted">
+                      {p.dealer_name || 'Dealer'} · {money(p.price)} each
+                    </div>
                   </div>
                   <div className="qty">
-                    <button onClick={() => setCart(cart.map((x) => (x.id === p.id ? { ...x, quantity: Math.max(1, x.quantity - 1) } : x)))}>−</button>
+                    <button
+                      onClick={() =>
+                        setCart(
+                          cart.map((x) =>
+                            x.id === p.id ? { ...x, quantity: Math.max(1, x.quantity - 1) } : x
+                          )
+                        )
+                      }
+                    >
+                      −
+                    </button>
                     <b>{p.quantity}</b>
-                    <button onClick={() => setCart(cart.map((x) => (x.id === p.id ? { ...x, quantity: x.quantity + 1 } : x)))}>+</button>
-                    <button onClick={() => setCart(cart.filter((x) => x.id !== p.id))}><X size={15} /></button>
+                    <button
+                      onClick={() =>
+                        setCart(
+                          cart.map((x) => (x.id === p.id ? { ...x, quantity: x.quantity + 1 } : x))
+                        )
+                      }
+                    >
+                      +
+                    </button>
+                    <button onClick={() => setCart(cart.filter((x) => x.id !== p.id))}>
+                      <X size={15} />
+                    </button>
                   </div>
                 </div>
               ))}
             </div>
             <h2>Estimated total: {money(total)}</h2>
             {!user ? (
-              <Link className="black" to="/login">Sign in to complete checkout <ArrowUpRight size={16} /></Link>
+              <Link className="black" to="/login">
+                Sign in to complete checkout <ArrowUpRight size={16} />
+              </Link>
             ) : (
               <form className="authform" onSubmit={placeOrders}>
-                <label>Buyer full name
-                  <input required value={buyerName} onChange={(e) => setBuyerName(e.target.value)} />
+                <label>
+                  Buyer full name
+                  <input
+                    required
+                    value={buyerName}
+                    onChange={(e) => setBuyerName(e.target.value)}
+                  />
                 </label>
-                <label>Phone (M-Pesa / callback)
-                  <input required value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} placeholder="+254 7..." />
+                <label>
+                  Phone (M-Pesa / callback)
+                  <input
+                    required
+                    value={buyerPhone}
+                    onChange={(e) => setBuyerPhone(e.target.value)}
+                    placeholder="+254 7..."
+                  />
                 </label>
-                <label>Delivery note
-                  <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Town, pickup point, vehicle reg" />
+                <label>
+                  Delivery note
+                  <input
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="Town, pickup point, vehicle reg"
+                  />
                 </label>
                 <button className="black" disabled={submitting}>
                   {submitting ? 'Submitting orders…' : `Submit dealer orders (${money(total)})`}
@@ -569,7 +677,7 @@ function Cart({
   );
 }
 
-function Auth({ mode }: { mode: 'login' | 'signup' }) {
+function Auth({ mode, profile }: { mode: 'login' | 'signup'; profile: Profile | null }) {
   const nav = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -580,7 +688,9 @@ function Auth({ mode }: { mode: 'login' | 'signup' }) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!supabase) {
-      setMessage('Connect Supabase first using VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+      setMessage(
+        'Connect Supabase first using VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'
+      );
       return;
     }
     setWorking(true);
@@ -589,7 +699,7 @@ function Auth({ mode }: { mode: 'login' | 'signup' }) {
       mode === 'login'
         ? await supabase.auth.signInWithPassword({ email, password })
         : await supabase.auth.signUp({
-                        email,
+            email,
             password,
             options: { data: { full_name: name, requested_role: 'buyer' } },
           });
@@ -756,7 +866,6 @@ function DealerApplication({ user, profile }: { user: any; profile: Profile | nu
     </>
   );
 }
-
 const dealerLinks = [
   ['Overview', '/dealer', LayoutDashboard],
   ['Products', '/dealer/products', Package],
@@ -803,26 +912,14 @@ function Workspace({ role, profile }: { role: 'dealer' | 'operator'; profile: Pr
 
   async function decideApplication(id: string, decision: 'approved' | 'rejected') {
     if (!supabase) return;
-    if (decision === 'approved') {
-      // Leaving schema as-is: update application status directly (no RPC required).
-      await supabase
-        .from('dealer_applications')
-        .update({
-          status: 'approved',
-          reviewed_by: profile.id,
-          reviewed_at: new Date().toISOString(),
-        })
-        .eq('id', id);
-    } else {
-      await supabase
-        .from('dealer_applications')
-        .update({
-          status: 'rejected',
-          reviewed_by: profile.id,
-          reviewed_at: new Date().toISOString(),
-        })
-        .eq('id', id);
-    }
+    await supabase
+      .from('dealer_applications')
+      .update({
+        status: decision,
+        reviewed_by: profile.id,
+        reviewed_at: new Date().toISOString(),
+      })
+      .eq('id', id);
     const { data } = await supabase
       .from('dealer_applications')
       .select('*')
@@ -1020,5 +1117,3 @@ export default function App() {
     </>
   );
 }
-
-    
