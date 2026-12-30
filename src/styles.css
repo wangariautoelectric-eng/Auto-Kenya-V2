@@ -1,8 +1,667 @@
-@import url('https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap');
-:root{font-family:'Poppins',sans-serif;color:#080808;background:#fff;font-synthesis:none;--blue:#a5ddf5;--off:#f5f3ef;--grey:#858585}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0}button,input,select{font:inherit}button,a{ -webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 64px));margin:auto}.header{height:94px;display:flex;align-items:center;justify-content:space-between}.logo{font-family:'Playfair Display',serif;font-size:27px;letter-spacing:-1.7px;font-weight:700}.menubtn{display:flex;align-items:center;gap:10px;background:none;border:0;font-family:'League Spartan';font-weight:800;font-size:24px}.hero{padding:76px 0 66px;max-width:930px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.5px;color:#777}.hero h1,.dealer-cta h2,.portal h1{font-family:'League Spartan',sans-serif;font-size:clamp(54px,9vw,112px);line-height:.79;letter-spacing:-.075em;margin:24px 0 22px;font-weight:800}.hero h1 em{font-style:normal}.hero p{font-size:16px;line-height:1.42;max-width:570px;margin:28px 0}.search{border:3px solid #080808;border-radius:60px;padding:8px 9px 8px 20px;display:flex;align-items:center;gap:12px;max-width:790px}.search input{border:0;outline:0;flex:1;min-width:0;font-size:14px}.black{background:#050505;color:#fff;border:0;border-radius:40px;padding:16px 28px;font-family:'League Spartan';font-size:19px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px}.popular{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}.popular small{color:#777;font-weight:700;letter-spacing:1px}.popular button,.vehicles button{border:0;background:var(--blue);border-radius:30px;padding:9px 17px;font-size:13px}.section{padding:54px 0;border-top:1px solid #e8e8e8}.section h2,.sectionhead h2{font-family:'League Spartan';font-size:clamp(34px,5vw,54px);letter-spacing:-.06em;line-height:.9;margin:12px 0}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:20px}.sectionhead>span{color:#777;font-size:13px}.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:25px}.categories button{border:0;background:var(--off);min-height:125px;padding:17px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}.categories button b{font:700 25px 'League Spartan';letter-spacing:-.04em}.categories button svg{align-self:flex-end}.categories small{color:#888}.vehicles{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.vehicles button{font-size:16px;padding:11px 22px}.sectionhead select,.filters select{border:1.5px solid #111;border-radius:30px;padding:10px 16px;background:#fff}.filters{display:flex;gap:10px;margin:20px 0}.filters button{background:none;border:0;color:#666}.products{display:grid;grid-template-columns:repeat(2,1fr);gap:30px 22px}.product{display:grid;grid-template-columns:40% 1fr;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid #eee}.photo{height:205px;background:var(--off);display:grid;place-items:center}.photo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.pname{font:800 27px/.9 'League Spartan';letter-spacing:-.055em}.ref{font-weight:700;margin:10px 0 4px}.muted{color:#999}.product p{font-size:12px;margin:6px 0}.location{display:flex;align-items:center;gap:5px;font-weight:600;font-size:13px}.buy{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 9px}.buy b{font:800 27px 'League Spartan';letter-spacing:-.05em}.blue{background:var(--blue);border:0;border-radius:40px;padding:12px 19px;font:700 15px 'League Spartan';display:inline-flex;align-items:center;justify-content:center;gap:8px}.seller-line{font-size:10px;color:#888}.dealer-cta{background:var(--off);padding:45px;margin:55px 0;display:flex;align-items:end;justify-content:space-between;gap:25px}.dealer-cta h2{font-size:clamp(50px,7vw,82px);margin:18px 0}.dealer-cta p{max-width:420px;font-size:14px;line-height:1.4}.cta-link{white-space:nowrap}.footer{border-top:1px solid #ddd;padding:28px 0 40px;display:flex;justify-content:space-between;align-items:center;gap:15px}.footer span,.footer small{font-size:11px;color:#777}.floating-cart{position:fixed;right:20px;bottom:20px;background:#050505;color:white;border-radius:40px;padding:13px 18px;display:flex;gap:9px;align-items:center;box-shadow:0 5px 20px #0002;font-size:13px;font-weight:600}.floating-cart b{background:var(--blue);color:#000;border-radius:50%;padding:2px 7px}.overlay{position:fixed;inset:0;background:#050505;color:white;z-index:10;display:flex;flex-direction:column;justify-content:center;padding:9vw;gap:22px}.overlay a{font:800 clamp(40px,8vw,90px)/.9 'League Spartan';letter-spacing:-.06em}.close{position:absolute;right:35px;top:30px;background:none;border:0;color:white}.detail,.portal{padding-top:25px;padding-bottom:70px}.back{display:inline-flex;align-items:center;gap:8px;color:#777;font-weight:600;margin-bottom:35px}.detailgrid{display:grid;grid-template-columns:1fr 1fr;gap:55px}.detailgrid>img{width:100%;background:var(--off);object-fit:contain;max-height:560px}.detailgrid h1{font:800 clamp(42px,6vw,70px)/.88 'League Spartan';letter-spacing:-.065em}.detailgrid h2{font:800 42px 'League Spartan';letter-spacing:-.05em}.detailgrid p{line-height:1.5}.pills{display:flex;gap:9px;margin:20px 0}.pills span{background:#050505;color:white;border-radius:30px;padding:9px 17px;font-size:12px;font-weight:600}.seller{background:var(--off);padding:20px;margin-top:25px;display:flex;flex-direction:column;gap:7px}.seller span,.seller small{color:#777;font-size:12px}.detail-add{min-width:180px}.portal h1{font-size:clamp(48px,7vw,78px)}.cartlist{border-top:1px solid #ddd}.cartrow{display:flex;align-items:center;gap:18px;padding:15px 0;border-bottom:1px solid #ddd}.cartrow img{width:90px;height:80px;object-fit:contain;background:var(--off)}.cartrow div{display:flex;flex-direction:column;gap:5px;flex:1}.cartrow span{font-size:12px;color:#888}.cartrow button{border:0;background:none}.portalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px}.portalhead h1{margin:15px 0}.demo{background:var(--blue);border-radius:30px;padding:9px 14px;font-size:10px;font-weight:700}.dashboard{display:grid;grid-template-columns:210px 1fr;gap:28px}.dashboard aside{border-right:1px solid #eee;padding-right:15px;display:flex;flex-direction:column;gap:5px}.dashboard aside a{display:flex;align-items:center;gap:10px;padding:12px;font-size:13px;color:#666}.dashboard aside a.active{background:var(--off);color:#000;font-weight:700}.account{border-top:1px solid #ddd;margin-top:25px;padding:18px 8px;display:flex;flex-direction:column;gap:5px;font-size:12px}.account small{color:#888}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:var(--off);padding:16px;display:flex;flex-direction:column;gap:9px}.stat small,.stat span{font-size:10px;color:#777}.stat b{font:800 30px 'League Spartan';letter-spacing:-.04em}.tablehead{display:flex;align-items:center;justify-content:space-between;margin:35px 0 12px}.tablehead h2{font:700 26px 'League Spartan';letter-spacing:-.04em}.tablehead span{font-size:11px;color:#888}.tablebox{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;text-align:left;white-space:nowrap}th{color:#888;font-size:10px;letter-spacing:.7px}td,th{padding:15px 12px;border-bottom:1px solid #eee}.status{background:var(--blue);padding:5px 10px;border-radius:20px;font-size:10px;font-weight:700}.dashcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:25px}.dashcards article{background:var(--off);padding:20px;display:flex;flex-direction:column;gap:9px}.dashcards b{font:700 22px 'League Spartan'}.dashcards p{font-size:12px;color:#777;margin:0}.notice{display:flex;gap:10px;align-items:flex-start;background:#f4f9fb;padding:15px;margin-top:25px;font-size:11px;line-height:1.5}.notice svg{flex-shrink:0}.empty{padding:50px 0}.success{background:#eff8f1;padding:20px;display:flex;gap:10px;align-items:center}@media(max-width:760px){.wrap{width:calc(100% - 38px)}.header{height:75px}.logo{font-size:23px}.menubtn{font-size:19px}.hero{padding:58px 0 45px}.hero h1{font-size:clamp(48px,13vw,76px)}.hero p{font-size:14px}.search{padding:7px 7px 7px 13px;gap:7px}.search input{font-size:11px}.search .black{padding:13px 17px;font-size:16px}.popular{gap:7px}.popular button{font-size:11px;padding:8px 12px}.section{padding:38px 0}.categories{grid-template-columns:repeat(2,1fr)}.categories button{min-height:105px}.categories button b{font-size:22px}.sectionhead{align-items:flex-start;flex-direction:column}.products{grid-template-columns:1fr;gap:8px}.product{grid-template-columns:38% 1fr;gap:12px}.photo{height:165px}.pname{font-size:23px}.buy b{font-size:23px}.blue{padding:10px 13px;font-size:13px}.dealer-cta{padding:27px 22px;display:block}.dealer-cta h2{font-size:64px}.cta-link{margin-top:15px}.footer{flex-wrap:wrap}.footer span{order:3;width:100%}.detailgrid{grid-template-columns:1fr;gap:25px}.detailgrid>img{max-height:350px}.dashboard{grid-template-columns:1fr}.dashboard aside{border-right:0;border-bottom:1px solid #ddd;flex-direction:row;overflow:auto;padding-bottom:8px}.dashboard aside a{white-space:nowrap}.account{display:none}.stats{grid-template-columns:repeat(2,1fr)}.dashcards{grid-template-columns:1fr}.portalhead{align-items:flex-start;flex-direction:column}.portalhead h1{font-size:55px}.tablebox{margin-right:-5px}.sectionhead select{align-self:flex-start}}
-/* AUTO;KENYA production foundations */
-:root{font-family:'Poppins',sans-serif;color:#17191d;background:#f7f7f4;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px}button,input,select{font:inherit}a{color:inherit}.hero h1{letter-spacing:-.048em;line-height:.88}.hero{padding-top:clamp(42px,7vw,92px);padding-bottom:clamp(42px,6vw,76px)}.section{margin-top:clamp(44px,6vw,76px)}.sectionhead{margin-bottom:20px}.head-actions{display:flex;align-items:center;gap:22px}.head-account{text-decoration:none;font-size:13px;display:flex;align-items:center;gap:7px}.empty{padding:34px 20px;border:1px solid #dedfdf;border-radius:14px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;color:#5b6068}.empty p{margin:0}.image-placeholder{height:100%;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#e9ebed;color:#737b84;font:600 10px 'Poppins';letter-spacing:.12em}.detail-photo{background:#e9ebed;min-height:340px;display:flex;align-items:center;justify-content:center}.detail-photo img{width:100%;height:100%;max-height:560px;object-fit:cover}.cart-thumb{width:76px;height:68px;background:#e9ebed;display:grid;place-items:center;flex-shrink:0}.cart-thumb img{width:100%;height:100%;object-fit:cover}.qty{display:flex;align-items:center;gap:9px}.qty button,.outline{border:1px solid #d8dadd;background:transparent;padding:9px 12px;border-radius:8px;display:inline-flex;align-items:center;gap:8px}.authpage{max-width:620px;min-height:62vh;padding-top:60px;padding-bottom:70px}.authpage h1{font-size:clamp(38px,6vw,66px);letter-spacing:-.045em;line-height:.98;margin:16px 0}.authform{display:grid;gap:16px;margin:28px 0}.authform label{display:grid;gap:7px;font-size:13px;font-weight:600}.authform input{width:100%;padding:14px;border:1px solid #d8dadd;border-radius:9px;background:#fff;outline:none}.authform input:focus{border-color:#9bc7ec;box-shadow:0 0 0 3px #dceefa}.authform .black{padding:14px 20px;border:0;border-radius:9px;cursor:pointer}.authpage a{color:#356e9e}.live-tag{font-size:10px;letter-spacing:.1em;padding:8px 11px;border-radius:20px;background:#e1eff9;color:#356e9e;white-space:nowrap}.workspace-panel{background:#fff;border:1px solid #e2e3e4;border-radius:12px;padding:24px;max-width:760px}.workspace-panel p{color:#68707a;line-height:1.7}.setup-banner{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#e3f1fb;color:#294f6e;padding:10px 16px;text-align:center;font-size:11px}.notice{background:#e9f3fa;border-radius:9px;padding:13px;color:#315c7c;display:flex;align-items:center;gap:9px}.outline{cursor:pointer;margin-top:22px}.head-account:hover,.back:hover{color:#427ba8}
-@media(min-width:1100px){.products{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.wrap{width:min(1180px,calc(100% - 64px))}}
-@media(min-width:1450px){.wrap{width:min(1320px,calc(100% - 100px))}.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:760px){.wrap{width:calc(100% - 36px)}.header{height:72px}.logo{font-size:22px}.head-actions{gap:12px}.head-account{font-size:11px}.menubtn{font-size:11px;gap:6px}.hero{padding-top:48px}.hero h1{font-size:clamp(43px,11.5vw,70px);letter-spacing:-.045em;line-height:.9;overflow-wrap:normal}.hero>p{font-size:13px;max-width:100%;line-height:1.7}.search{display:flex;flex-wrap:wrap;gap:8px;padding:8px}.search input{min-width:0;flex:1}.search button{width:100%;padding:12px}.popular{flex-wrap:wrap;gap:8px}.popular small{width:100%}.section{margin-top:48px}.sectionhead{align-items:flex-start;gap:12px;flex-wrap:wrap}.sectionhead h2,.section h2{font-size:30px;letter-spacing:-.035em}.categories{grid-template-columns:repeat(2,minmax(0,1fr))}.categories button{min-height:86px;padding:13px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.product{min-width:0}.product .photo{height:auto;aspect-ratio:1.15}.product>div{padding:10px}.pname{font-size:12px;line-height:1.35}.product .muted,.product .ref,.product small{font-size:9px}.buy{align-items:flex-start;flex-direction:column;gap:9px}.buy .blue{width:100%;padding:9px 6px;font-size:10px}.dealer-cta{padding:26px 20px;gap:20px;flex-direction:column;align-items:flex-start}.dealer-cta h2{font-size:46px;line-height:.92}.cta-link{max-width:100%;font-size:12px}.footer{gap:10px;flex-wrap:wrap;padding:28px 0}.footer span{width:100%;order:3}.detailgrid{grid-template-columns:1fr;gap:25px}.detail-photo{min-height:250px}.detailgrid h1{font-size:36px}.portal{padding-top:34px}.portalhead{flex-direction:column;gap:12px}.portalhead h1,.portal>h1{font-size:38px}.dashboard{grid-template-columns:1fr;gap:16px}.dashboard aside{display:flex;overflow-x:auto;gap:6px;padding:7px}.dashboard aside>a{white-space:nowrap;font-size:11px;padding:9px}.dashboard aside .account{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:13px}.stat b{font-size:22px}.tablebox{overflow-x:auto}.tablebox table{min-width:560px}.cartrow{gap:10px;flex-wrap:wrap}.cartrow>div:nth-child(2){flex:1;min-width:120px}.qty{width:100%;justify-content:flex-end}.authpage{padding-top:38px}.overlay>a{font-size:32px}.setup-banner{font-size:10px}.head-account{max-width:88px;overflow:hidden;white-space:nowrap}}
-@media(max-width:390px){.wrap{width:calc(100% - 28px)}.products{grid-template-columns:1fr}.product{display:grid;grid-template-columns:42% 1fr}.product .photo{height:100%;aspect-ratio:auto;min-height:190px}.product>div{padding:12px 9px}.hero h1{font-size:42px}.categories button b{font-size:12px}}
+@import url('https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #f6f6f3;
+  --surface: #ffffff;
+  --off: #eef0ec;
+  --ink: #14171a;
+  --muted: #5d646d;
+  --border: #d9dde2;
+  --accent: #0f766e;
+  --accent-soft: #ccfbf1;
+  --blue: #276fa5;
+  --blue-soft: #e5f1fa;
+  --radius: 12px;
+  --container: 1180px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  padding-bottom: 84px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wrap {
+  width: min(var(--container), calc(100% - 32px));
+  margin-inline: auto;
+}
+
+/* Header & Drawer (never full-screen) */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: rgba(246, 246, 243, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.head-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.menubtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(20, 23, 26, 0.42);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.overlay {
+  width: min(340px, 88vw);
+  height: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border-left: 1px solid var(--border);
+  padding: 72px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+.overlay a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.overlay a:hover {
+  background: var(--off);
+}
+
+.close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* Hero & Single-Container Search Pill */
+.hero {
+  padding: 36px 0 24px;
+  max-width: 780px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero h1,
+.dealer-cta h2,
+.portal h1,
+.authpage h1 {
+  font-family: 'League Spartan', sans-serif;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  margin: 10px 0 12px;
+}
+
+.hero h1 {
+  font-size: clamp(34px, 5vw, 56px);
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 5px 5px 14px;
+  margin: 18px 0 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+}
+
+.black,
+.search .black {
+  background: var(--ink);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.popular {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.popular button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Sections & Catalog */
+.section {
+  padding: 24px 0;
+}
+
+.sectionhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sectionhead select {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: var(--surface);
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.categories button {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  min-height: 96px;
+  padding: 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.categories button b {
+  font-family: 'League Spartan', sans-serif;
+  font-size: 19px;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.product {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.photo {
+  height: 104px;
+  border-radius: 8px;
+  background: var(--off);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.photo img,
+.detail-photo img,
+.cart-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.pname {
+  font-family: 'League Spartan', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.ref {
+  font-size: 11px;
+  font-weight: 600;
+  margin: 4px 0 2px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 2px 0;
+}
+
+.location {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+.buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.blue {
+  background: var(--blue);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.dealer-cta {
+  margin: 28px 0;
+  padding: 24px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 22px 0 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.floating-cart {
+  position: fixed;
+  right: 18px;
+  bottom: 44px;
+  z-index: 25;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 999px;
+  padding: 10px 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.floating-cart b {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 12px;
+}
+
+.setup-banner {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 20;
+  background: var(--blue-soft);
+  color: #184363;
+  padding: 8px 14px;
+  text-align: center;
+  font-size: 12px;
+}
+
+/* Detail, Cart, Auth & Workspace */
+.detail,
+.portal,
+.authpage {
+  padding: 24px 0 48px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.detailgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.detail-photo {
+  background: var(--off);
+  border-radius: var(--radius);
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.pills {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.pills span {
+  background: var(--off);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.seller {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cartlist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.cartrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.cart-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  background: var(--off);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.qty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qty button,
+.outline {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.authpage {
+  max-width: 560px;
+}
+
+.authform {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.authform label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.authform input,
+.authform select,
+.authform textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.notice {
+  background: var(--blue-soft);
+  color: #184363;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.portalhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.live-tag {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 20px;
+}
+
+.dashboard aside {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dashboard aside a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.dashboard aside a.active {
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stat,
+.workspace-panel,
+.empty {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.stat b {
+  font-family: 'League Spartan', sans-serif;
+  font-size: 26px;
+}
+
+.row-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 960px) {
+  .products,
+  .categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .wrap {
+    width: calc(100% - 24px);
+  }
+  .categories,
+  .products,
+  .detailgrid
