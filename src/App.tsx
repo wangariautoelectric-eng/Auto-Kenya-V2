@@ -1125,7 +1125,7 @@ export default function App() {
       <Link className="floating-cart" to="/cart">
         <ShoppingBag size={16} /> Cart {cart.length > 0 && <b>{cart.reduce((s, p) => s + p.quantity, 0)}</b>}
       </Link>
-      {!isSupabaseConfigured && (
+            {!isSupabaseConfigured && (
         <div className="setup-banner">Supabase not connected — showing sample catalog until environment variables are configured.</div>
       )}
     </>
